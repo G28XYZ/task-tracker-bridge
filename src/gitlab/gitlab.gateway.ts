@@ -13,7 +13,7 @@ export abstract class GitLabGateway {
 @Injectable()
 export class GitLabRestGateway extends GitLabGateway {
   public constructor(
-    private readonly http: HttpClient,
+    @Inject(HttpClient) private readonly http: HttpClient,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) { super(); }
 

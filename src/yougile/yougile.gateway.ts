@@ -12,7 +12,7 @@ export abstract class YouGileGateway {
 @Injectable()
 export class YouGileRestGateway extends YouGileGateway {
   public constructor(
-    private readonly http: HttpClient,
+    @Inject(HttpClient) private readonly http: HttpClient,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) { super(); }
 

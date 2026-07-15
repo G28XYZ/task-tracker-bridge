@@ -35,5 +35,11 @@ export function testConfig(overrides: Partial<AppConfig['gitlab']> = {}): AppCon
       retryBaseDelayMs: 10,
       dedupeTtlSeconds: 300,
     },
+    ui: {
+      enabled: true,
+      authMode: 'disabled',
+      cacheTtlSeconds: 15,
+      maxPageSize: 200,
+    },
   };
 }

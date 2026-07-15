@@ -1,4 +1,4 @@
-import { Body, Controller, Headers, HttpCode, Param, Post, RawBodyRequest, Req, Res } from '@nestjs/common';
+import { Body, Controller, Headers, HttpCode, Inject, Param, Post, RawBodyRequest, Req, Res } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { SyncOrchestrator } from '../sync/sync-orchestrator.service.js';
 import { WebhookAuthService } from './webhook-auth.service.js';
@@ -7,8 +7,8 @@ import { getYouGileTaskId, gitlabWebhookSchema, yougileWebhookSchema } from './w
 @Controller('webhooks')
 export class WebhooksController {
   public constructor(
-    private readonly auth: WebhookAuthService,
-    private readonly orchestrator: SyncOrchestrator,
+    @Inject(WebhookAuthService) private readonly auth: WebhookAuthService,
+    @Inject(SyncOrchestrator) private readonly orchestrator: SyncOrchestrator,
   ) {}
 
   @Post('yougile/:secret')

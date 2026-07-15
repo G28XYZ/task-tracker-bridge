@@ -9,6 +9,7 @@ export type GitLabIssue = Readonly<{
   state: 'opened' | 'closed';
   due_date: string | null;
   assignees: readonly GitLabAssignee[];
+  web_url?: string;
 }>;
 
 export type CreateGitLabIssue = Readonly<{

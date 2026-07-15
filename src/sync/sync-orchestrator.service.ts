@@ -23,9 +23,9 @@ export class SyncOrchestrator {
   private readonly logger = new Logger(SyncOrchestrator.name);
 
   public constructor(
-    private readonly gitlab: GitLabGateway,
-    private readonly yougile: YouGileGateway,
-    private readonly mutex: KeyedMutex,
+    @Inject(GitLabGateway) private readonly gitlab: GitLabGateway,
+    @Inject(YouGileGateway) private readonly yougile: YouGileGateway,
+    @Inject(KeyedMutex) private readonly mutex: KeyedMutex,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
 

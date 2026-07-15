@@ -17,9 +17,9 @@ Stateless NestJS-сервис для двусторонней синхрониз
 Полное проектное решение: [docs/technical-design.md](docs/technical-design.md).  
 Проверенные API-факты и открытые вопросы: [docs/research/integration-api-research.md](docs/research/integration-api-research.md).
 
-## Запланированный web UI
+## Web UI
 
-Сервис должен отдавать React/TypeScript SPA и защищённый same-origin BFF. Первый UI-релиз read-only:
+Сервис отдаёт React/TypeScript SPA и same-origin BFF. Первый UI-релиз read-only:
 
 - выбор проекта и доски YouGile;
 - kanban и табличное представление задач;
@@ -44,6 +44,8 @@ set -a && source .env && set +a
 npm run start:dev
 ```
 
+После запуска UI доступен на [http://localhost:3000](http://localhost:3000). `npm run start:dev` сначала собирает frontend, затем запускает backend в watch-режиме. Для локальной разработки используется `UI_AUTH_MODE=disabled`; production-конфигурация с отключённой авторизацией не проходит env validation.
+
 Проверка:
 
 ```bash
@@ -58,6 +60,15 @@ npx tsc -p tsconfig.json --noEmit
 - YouGile: `POST /webhooks/yougile/<YOUGILE_WEBHOOK_SECRET>`;
 - liveness: `GET /health/live`;
 - readiness: `GET /health/ready`.
+
+## UI и BFF endpoints
+
+- SPA: `GET /`;
+- bootstrap: `GET /api/ui/bootstrap`;
+- проекты: `GET /api/ui/projects`;
+- доски проекта: `GET /api/ui/projects/:projectId/boards`;
+- snapshot доски: `GET /api/ui/boards/:boardId/snapshot`;
+- карточка задачи: `GET /api/ui/tasks/:taskId`.
 
 Для GitLab нужно включить Issue events. В режиме `signing` сервис проверяет Standard Webhooks HMAC по raw body; в режиме `legacy-token` — заголовок `X-Gitlab-Token`.
 

@@ -27,6 +27,10 @@ const environmentSchema = z
     RETRY_MAX_ATTEMPTS: z.coerce.number().int().min(1).max(10).default(3),
     RETRY_BASE_DELAY_MS: z.coerce.number().int().min(10).max(10_000).default(200),
     IN_MEMORY_DEDUPE_TTL_SECONDS: z.coerce.number().int().min(1).max(3600).default(300),
+    UI_ENABLED: z.enum(['true', 'false']).default('true').transform((value) => value === 'true'),
+    UI_AUTH_MODE: z.enum(['disabled', 'trusted-proxy']).default('disabled'),
+    UI_CACHE_TTL_SECONDS: z.coerce.number().int().min(1).max(300).default(15),
+    UI_MAX_PAGE_SIZE: z.coerce.number().int().min(1).max(1000).default(200),
   })
   .superRefine((env, context) => {
     if (env.GITLAB_WEBHOOK_AUTH_MODE === 'signing' && !env.GITLAB_WEBHOOK_SIGNING_SECRET) {
@@ -34,6 +38,9 @@ const environmentSchema = z
     }
     if (env.GITLAB_WEBHOOK_AUTH_MODE === 'legacy-token' && (!env.GITLAB_WEBHOOK_SECRET || env.GITLAB_WEBHOOK_SECRET.length < 32)) {
       context.addIssue({ code: z.ZodIssueCode.custom, path: ['GITLAB_WEBHOOK_SECRET'], message: 'must contain at least 32 characters in legacy-token mode' });
+    }
+    if (env.NODE_ENV === 'production' && env.UI_ENABLED && env.UI_AUTH_MODE === 'disabled') {
+      context.addIssue({ code: z.ZodIssueCode.custom, path: ['UI_AUTH_MODE'], message: 'disabled UI auth is not allowed in production' });
     }
   });
 
@@ -66,6 +73,12 @@ export type AppConfig = Readonly<{
     retryMaxAttempts: number;
     retryBaseDelayMs: number;
     dedupeTtlSeconds: number;
+  };
+  ui: {
+    enabled: boolean;
+    authMode: 'disabled' | 'trusted-proxy';
+    cacheTtlSeconds: number;
+    maxPageSize: number;
   };
 }>;
 
@@ -113,6 +126,12 @@ export function loadConfig(environment: NodeJS.ProcessEnv): AppConfig {
       retryMaxAttempts: env.RETRY_MAX_ATTEMPTS,
       retryBaseDelayMs: env.RETRY_BASE_DELAY_MS,
       dedupeTtlSeconds: env.IN_MEMORY_DEDUPE_TTL_SECONDS,
+    },
+    ui: {
+      enabled: env.UI_ENABLED,
+      authMode: env.UI_AUTH_MODE,
+      cacheTtlSeconds: env.UI_CACHE_TTL_SECONDS,
+      maxPageSize: env.UI_MAX_PAGE_SIZE,
     },
   };
 }

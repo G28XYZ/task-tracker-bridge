@@ -8,9 +8,11 @@
     "node": ">=20"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "npm run build:ui && npm run build:server",
+    "build:server": "tsc -p tsconfig.build.json",
+    "build:ui": "vite build --config frontend/vite.config.ts",
     "start": "node dist/main.js",
-    "start:dev": "tsx watch src/main.ts",
+    "start:dev": "npm run build:ui && tsx watch src/main.ts",
     "test": "vitest run",
     "test:watch": "vitest"
   },
@@ -19,6 +21,8 @@
     "@nestjs/core": "^11.1.0",
     "@nestjs/platform-express": "^11.1.0",
     "luxon": "^3.6.1",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
     "zod": "^3.25.0"
@@ -27,8 +31,12 @@
     "@types/express": "^5.0.0",
     "@types/luxon": "^3.6.0",
     "@types/node": "^24.0.0",
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^4.7.0",
     "tsx": "^4.20.0",
     "typescript": "^5.8.0",
+    "vite": "^6.4.3",
     "vitest": "^3.2.0"
   }
 }
